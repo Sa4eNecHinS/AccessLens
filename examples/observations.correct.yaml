@@ -1,0 +1,11 @@
+source: synthetic
+authentication:
+  user_a: verified
+  user_b: verified
+observations:
+  - {subject: user_a, resource: doc_a, status: 200}
+  - {subject: user_a, resource: doc_b, status: 404}
+  - {subject: user_b, resource: doc_a, status: 403}
+  - {subject: user_b, resource: doc_b, status: 200}
+  - {subject: anonymous, resource: doc_a, status: 401}
+  - {subject: anonymous, resource: doc_b, status: 401}

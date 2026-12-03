@@ -1,0 +1,17 @@
+openapi: 3.1.0
+info:
+  title: Synthetic documents
+  version: 0.1.0
+paths:
+  /demo/documents/{document_id}:
+    get:
+      parameters:
+        - name: document_id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200': {description: OK}
+        '401': {description: Unknown or absent synthetic identity}
+        '403': {description: Document access denied}
+        '404': {description: Unknown synthetic document}

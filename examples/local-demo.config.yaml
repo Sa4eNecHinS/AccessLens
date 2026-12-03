@@ -1,0 +1,26 @@
+target:
+  openapi_file: openapi.local-demo.yaml
+subjects:
+  user_a:
+    auth: {type: bearer}
+  user_b:
+    auth: {type: bearer}
+  anonymous:
+    auth: {type: none}
+operations:
+  - path: /demo/documents/{document_id}
+    method: GET
+    enabled: true
+    resources:
+      doc_a: {document_id: 101}
+      doc_b: {document_id: 102}
+policies:
+  default: deny
+  allow:
+    - subject: user_a
+      resources: [doc_a]
+    - subject: user_b
+      resources: [doc_b]
+response_analysis:
+  allow_statuses: [200]
+  deny_statuses: [401, 403, 404]

@@ -1,0 +1,3 @@
+# Use only with fetch-spec. Replace the placeholder before running the command.
+target:
+  openapi_url: "https://specs.example.invalid/openapi.yaml"
