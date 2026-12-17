@@ -2,9 +2,9 @@ target:
   openapi_file: openapi.local-demo.yaml
 subjects:
   user_a:
-    auth: {type: bearer}
+    auth: {type: login}
   user_b:
-    auth: {type: bearer}
+    auth: {type: login}
   anonymous:
     auth: {type: none}
 operations:

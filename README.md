@@ -1,48 +1,115 @@
-# API Access Control Tester — offline v0.1
+# AccessLens — object-level access checks
 
-Review an OpenAPI specification, declare expected object-level access
-policies, and compare them with status-only observations. The demo shows both
-correct access control and an intentionally simulated potential authorization
-failure. Neither demo is a measurement of a deployed API.
+AccessLens compares an explicit YAML policy against HTTP status observations.
+It supports two sources: an in-process FastAPI fixture with cookie login, or
+an existing observation file. Both use the same OpenAPI validation, generated
+cases, positive controls, terminal tables and JSON results. There is no
+general HTTP executor. Only `fetch-spec` can contact an external service,
+to import one specification document. No deployment or TTM is needed.
 
-The optional `fetch-spec` command imports a specification document; `discover`,
-`validate`, and `run` remain offline. There are no live execution targets,
-availability checks, or authentication in the offline CLI. Text-to-Masterpiece
-was not contacted or modified. The main ACL demo runs entirely in process; a
-separate authentication-only demo uses a private Unix socket.
+## Local HTTP demo and offline replay
 
-## Local FastAPI demo
-
-Run from the project directory with Python 3.11+ and uv:
+Run from the repository root with Python 3.11+ and uv. `uv sync --locked`
+includes the development dependencies used by the examples. The `work`
+directory keeps outputs separate on repeated runs.
 
 ```sh
 uv sync --locked
+mkdir -p reports
+work=$(mktemp -d reports/review-XXXXXX)
+config=examples/local-demo.config.yaml
+uv run --locked api-tester discover "$config" -o "$work/template.yaml"
+uv run --locked api-tester validate "$work/template.yaml"
+uv run --locked api-tester validate "$config"
+uv run --locked python -m examples.local_demo --config "$config" \
+  --execute-http correct --output-dir "$work/correct"
+uv run --locked api-tester run "$config" \
+  --observations "$work"/correct/run-*/correct.observations.yaml -o "$work/replay.json"
+# Intentional exit 1: the second fixture grants an extra read.
+uv run --locked python -m examples.local_demo --config "$config" \
+  --execute-http incorrect --output-dir "$work/incorrect"
+```
+
+`discover` writes a **disabled** template. Review candidates manually; the
+bundled config is the completed example, not the output of discovery. The
+`--execute-http` flag belongs to `examples.local_demo`, not to `api-tester run`.
+The latter always requires `--observations` and never issues HTTP requests.
+For a single scenario, exit `0` means all pass, `1` means at least one
+non-pass, and `2` means input/output error. For a combined demonstration:
+
+```sh
 uv run --locked python -m examples.local_demo
 ```
 
-This command runs both ACL scenarios in memory, using FastAPI `TestClient`.
-In each scenario, it checks two synthetic identities and calls the document
-route six times for a fixed set of two documents and three subjects, including
-anonymous. The two owners' reads are performed first as positive controls.
-Actual response statuses are converted to `Evidence` and compared with the
-cases generated from `examples/local-demo.config.yaml` and its bundled OpenAPI
-snapshot. The app always enforces the ACL; the second scenario deliberately
-adds an overly broad grant to the ACL for one synthetic document.
+`examples/documents.py` builds a fresh app for each state. It reuses the
+session logic of `examples/auth_server.py` for login, identity and document
+access. `examples/local_demo.py` validates the policy, then uses three separate
+HTTPX-backed FastAPI `TestClient` instances, without redirects or TCP. The
+two users each POST to `/demo/login` with an ephemeral password and verify
+the returned session via GET `/demo/me`. The anonymous client never logs in.
+Failed verification skips that user's reads. Owner GETs precede other reads;
+the actual statuses become `Evidence`. The app's ACL is independent of YAML.
 
 | Scenario | Expected report |
 | --- | --- |
 | `correct` | 6 `PASS`. The non-owner's read returns 403. |
 | `incorrect` | 5 `PASS`, 1 `FAIL / UNEXPECTED_ALLOW`. The same read returns 200. |
 
-The command prints both terminal reports and the paths of `correct.json` and
-`incorrect.json` in a new `reports/local-demo/run-*` directory. Add
-`--output-dir PATH` to change the parent directory. The intentional policy
-violation is a report result, not a command error; the command normally exits 0
-after writing both reports. It does not open a port, accept target URLs, use a
-database, or use real authentication: `X-Demo-User` is only a fixture identity.
-The YAML config is the expected policy, not the source of request paths or
-headers. Its enabled route, document aliases and IDs must match the fixed
-fixture. Do not deploy the example.
+The combined command exits 0 after writing both reports, including the
+intentional violation. Each run creates a `run-*` subdirectory under
+`reports/local-demo` or `--output-dir`, with `<state>.json` and replayable
+`<state>.observations.yaml`. Neither contains passwords, cookies or response
+bodies. `analysis_seconds` covers only the analyzer, not HTTP execution.
+
+### Example policy
+
+This example belongs next to `examples/openapi.local-demo.yaml`. For local
+HTTP, the enabled route, parameter values, aliases, login modes and complete
+matrix must match the fixed two-document fixture. YAML specifies expectations,
+not HTTP inputs. Changing an expectation does not change the app or the reads.
+For other resources and operations use offline review.
+
+```yaml
+target: {openapi_file: openapi.local-demo.yaml}
+subjects:
+  user_a: {auth: {type: login}}
+  user_b: {auth: {type: login}}
+  anonymous: {auth: {type: none}}
+operations:
+  - path: /demo/documents/{document_id}
+    method: GET
+    enabled: true
+    resources:
+      doc_a: {document_id: 101}
+      doc_b: {document_id: 102}
+policies:
+  default: deny
+  allow:
+    - {subject: user_a, resources: [doc_a]}
+    - {subject: user_b, resources: [doc_b]}
+response_analysis:
+  allow_statuses: [200]
+  deny_statuses: [401, 403, 404]
+```
+
+## Reproduce the comparison
+
+```sh
+uv run --locked python -m examples.compare --repeats 6 --output reports/comparison.json
+uv run --locked python -m pytest examples/pytest_acl.py -q -k acl_correct_
+# Standalone negative demonstration: seven intentional assertion failures, exit 1.
+uv run --locked python -m pytest examples/pytest_acl.py -q -k acl_incorrect_ --tb=no
+```
+
+Choose a new output file on subsequent runs. `examples/pytest_acl.py` is an
+independent parameterized pytest suite, outside normal project test discovery.
+It shares only the synthetic fixture and corpus with the AccessLens checks.
+`examples/compare.py` runs both methods on 2, 10 and 50 documents in both
+states. It records individual times and medians, coverage of subject/object
+pairs, detected grants, false positives/negatives and unresolved checks.
+Each method gets a warm-up; timed pairs alternate order. Startup, collection,
+OpenAPI/YAML preparation and final report rendering are excluded. See the
+[experiment report](docs/experiment.md) and [raw measurements](docs/comparison.json).
 
 ## Two-process authentication demo (POSIX)
 
@@ -121,7 +188,7 @@ directory). `run` still requires `--observations` and never makes HTTP requests.
 | Field | Contract |
 | --- | --- |
 | `target.openapi_file` | Required local OpenAPI 3.0/3.1 YAML or JSON snapshot for review commands. Relative paths are relative to the config. `target.openapi_url` belongs only in the separate `fetch-spec` source config. |
-| `subjects.<alias>.auth.type` | `none`, `bearer`, `cookie`, or `login`. Metadata only: `none` is anonymous; other modes require a separately recorded verification outcome. Credentials are not accepted. |
+| `subjects.<alias>.auth.type` | Offline: `none` (anonymous), `bearer`, `cookie`, or `login` with recorded verification. Local fixture: `login` and `none` only. Credentials are never accepted in YAML. |
 | `operations[]` | Exact OpenAPI `path`, uppercase `method`, and explicit `enabled: true` for review. Only `GET` may be enabled. Manually add supported operations that discovery omits. |
 | `operations[].resources` | Map each unique enabled resource alias to its declared path-parameter values. No additional keys. Use `{}` as the value for a manually added path with no path parameters. |
 | `policies.allow` / `policies.deny` | Lists of `subject` and `resources` alias references. Duplicate or conflicting pairs are rejected. |
@@ -193,6 +260,12 @@ policy, configuration, and resource state before interpreting it.
 
 ## Limitations
 
+- Local execution is limited to fixed synthetic document GETs through
+  `TestClient`, with login and identity checks as setup. No arbitrary request
+  paths, query parameters, remote targets or network latency measurements.
+  The separate Unix socket service is authentication-only. Do not deploy either example.
+- The locked Starlette version warns that its `httpx` backend is deprecated.
+  Both suites deliberately use this same backend; recheck compatibility before upgrading.
 - Status-only analysis cannot establish response identity, sensitivity, or whether
   the data actually belonged to the requested object. A 2xx may carry an error
   response; an apparent denial or allowance may need human review.

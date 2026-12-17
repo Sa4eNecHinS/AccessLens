@@ -17,14 +17,16 @@ class AuthenticationManager:
             base_url="http://localhost", timeout=1.0, trust_env=False, follow_redirects=False,
         )
 
-    def sign_in(self, client: httpx.Client, user: str, password: str) -> int:
+    @staticmethod
+    def sign_in(client: httpx.Client, user: str, password: str) -> int:
         try:
             response = client.post("/demo/login", json={"user": user, "password": password})
         except httpx.RequestError:
             raise InputError("authentication fixture is not reachable") from None
         return response.status_code
 
-    def verify(self, client: httpx.Client, expected_user: str | None = None) -> tuple[int, bool]:
+    @staticmethod
+    def verify(client: httpx.Client, expected_user: str | None = None) -> tuple[int, bool]:
         try:
             response = client.get("/demo/me")
         except httpx.RequestError:

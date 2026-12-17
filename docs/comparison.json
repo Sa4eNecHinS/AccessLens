@@ -1,0 +1,277 @@
+{
+  "python": "3.13.18",
+  "packages": {
+    "pytest": "9.2.0",
+    "httpx": "0.29.0",
+    "fastapi": "0.165.0",
+    "starlette": "1.10.0"
+  },
+  "repeats": 6,
+  "warmups": 1,
+  "results": [
+    {
+      "size": 2,
+      "state": "correct",
+      "method": "AccessLens",
+      "checks": 6,
+      "matrix": 6,
+      "coverage": 1.0,
+      "seeded": 0,
+      "detected": 0,
+      "false_positive": 0,
+      "false_negative": 0,
+      "unresolved": 0,
+      "median_ms": 13.133626498529338,
+      "samples_ms": [
+        13.183757997467183,
+        13.68442400053027,
+        12.966221998794936,
+        16.593514003034215,
+        12.99695200214046,
+        13.083494999591494
+      ]
+    },
+    {
+      "size": 2,
+      "state": "correct",
+      "method": "pytest+HTTPX",
+      "checks": 6,
+      "matrix": 6,
+      "coverage": 1.0,
+      "seeded": 0,
+      "detected": 0,
+      "false_positive": 0,
+      "false_negative": 0,
+      "unresolved": 0,
+      "median_ms": 16.7694934989413,
+      "samples_ms": [
+        16.36435600084951,
+        17.055568998330273,
+        16.523343001608737,
+        19.09867399808718,
+        16.76359300108743,
+        16.775393996795174
+      ]
+    },
+    {
+      "size": 2,
+      "state": "incorrect",
+      "method": "AccessLens",
+      "checks": 6,
+      "matrix": 6,
+      "coverage": 1.0,
+      "seeded": 1,
+      "detected": 1,
+      "false_positive": 0,
+      "false_negative": 0,
+      "unresolved": 0,
+      "median_ms": 13.466414500726387,
+      "samples_ms": [
+        14.212903999577975,
+        13.549862000218127,
+        12.835899000492645,
+        13.382967001234647,
+        13.347399999474874,
+        14.079328000661917
+      ]
+    },
+    {
+      "size": 2,
+      "state": "incorrect",
+      "method": "pytest+HTTPX",
+      "checks": 6,
+      "matrix": 6,
+      "coverage": 1.0,
+      "seeded": 1,
+      "detected": 1,
+      "false_positive": 0,
+      "false_negative": 0,
+      "unresolved": 0,
+      "median_ms": 19.22607800042897,
+      "samples_ms": [
+        20.753646997036412,
+        18.601068997668335,
+        19.849840999086155,
+        18.168687998695532,
+        18.89168100024108,
+        19.56047500061686
+      ]
+    },
+    {
+      "size": 10,
+      "state": "correct",
+      "method": "AccessLens",
+      "checks": 30,
+      "matrix": 30,
+      "coverage": 1.0,
+      "seeded": 0,
+      "detected": 0,
+      "false_positive": 0,
+      "false_negative": 0,
+      "unresolved": 0,
+      "median_ms": 34.32517500004906,
+      "samples_ms": [
+        33.61615200265078,
+        41.76044199994067,
+        33.142168998892885,
+        33.60924699882162,
+        38.99246999935713,
+        35.034197997447336
+      ]
+    },
+    {
+      "size": 10,
+      "state": "correct",
+      "method": "pytest+HTTPX",
+      "checks": 30,
+      "matrix": 30,
+      "coverage": 1.0,
+      "seeded": 0,
+      "detected": 0,
+      "false_positive": 0,
+      "false_negative": 0,
+      "unresolved": 0,
+      "median_ms": 51.37998149984924,
+      "samples_ms": [
+        50.126230002206285,
+        51.20142400119221,
+        51.558538998506265,
+        50.65519999698154,
+        52.17828899913002,
+        52.19949400270707
+      ]
+    },
+    {
+      "size": 10,
+      "state": "incorrect",
+      "method": "AccessLens",
+      "checks": 30,
+      "matrix": 30,
+      "coverage": 1.0,
+      "seeded": 1,
+      "detected": 1,
+      "false_positive": 0,
+      "false_negative": 0,
+      "unresolved": 0,
+      "median_ms": 37.98963249937515,
+      "samples_ms": [
+        39.015570997435134,
+        35.04832000180613,
+        32.429658000182826,
+        36.96369400131516,
+        40.37857200091821,
+        39.40857600173331
+      ]
+    },
+    {
+      "size": 10,
+      "state": "incorrect",
+      "method": "pytest+HTTPX",
+      "checks": 30,
+      "matrix": 30,
+      "coverage": 1.0,
+      "seeded": 1,
+      "detected": 1,
+      "false_positive": 0,
+      "false_negative": 0,
+      "unresolved": 0,
+      "median_ms": 51.66861599900585,
+      "samples_ms": [
+        52.14631600028952,
+        51.190915997722186,
+        54.352728999219835,
+        49.74285999924177,
+        53.85041999761597,
+        50.2479319984559
+      ]
+    },
+    {
+      "size": 50,
+      "state": "correct",
+      "method": "AccessLens",
+      "checks": 150,
+      "matrix": 150,
+      "coverage": 1.0,
+      "seeded": 0,
+      "detected": 0,
+      "false_positive": 0,
+      "false_negative": 0,
+      "unresolved": 0,
+      "median_ms": 144.5961925019219,
+      "samples_ms": [
+        141.11526199849322,
+        145.33713300261297,
+        148.7416799973289,
+        208.6015490021964,
+        143.85525200123084,
+        133.25182600237895
+      ]
+    },
+    {
+      "size": 50,
+      "state": "correct",
+      "method": "pytest+HTTPX",
+      "checks": 150,
+      "matrix": 150,
+      "coverage": 1.0,
+      "seeded": 0,
+      "detected": 0,
+      "false_positive": 0,
+      "false_negative": 0,
+      "unresolved": 0,
+      "median_ms": 218.37486299773445,
+      "samples_ms": [
+        217.18879800027935,
+        217.43858499758062,
+        226.53588100001798,
+        233.01113700290443,
+        219.3111409978883,
+        207.81674099998781
+      ]
+    },
+    {
+      "size": 50,
+      "state": "incorrect",
+      "method": "AccessLens",
+      "checks": 150,
+      "matrix": 150,
+      "coverage": 1.0,
+      "seeded": 5,
+      "detected": 5,
+      "false_positive": 0,
+      "false_negative": 0,
+      "unresolved": 0,
+      "median_ms": 166.885952497978,
+      "samples_ms": [
+        175.44110899689258,
+        265.335865002271,
+        261.76462800140143,
+        145.93681699989247,
+        158.3307959990634,
+        136.48118499986595
+      ]
+    },
+    {
+      "size": 50,
+      "state": "incorrect",
+      "method": "pytest+HTTPX",
+      "checks": 150,
+      "matrix": 150,
+      "coverage": 1.0,
+      "seeded": 5,
+      "detected": 5,
+      "false_positive": 0,
+      "false_negative": 0,
+      "unresolved": 0,
+      "median_ms": 220.5041009983688,
+      "samples_ms": [
+        224.98689200074296,
+        218.03062899925862,
+        222.977572997479,
+        217.7302790005342,
+        224.13281199987978,
+        217.82586300105322
+      ]
+    }
+  ]
+}

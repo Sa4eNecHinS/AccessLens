@@ -4,6 +4,7 @@ import hmac
 import json
 import secrets
 import sys
+from collections.abc import Awaitable, Callable
 from time import monotonic
 from typing import Annotated
 
@@ -15,6 +16,7 @@ from pydantic import BaseModel, SecretStr
 USERS = ("user_a", "user_b")
 SESSION_COOKIE = "demo_session"
 SESSION_DURATION = 60
+Identity = Callable[..., Awaitable[dict[str, str]]]
 
 
 class Login(BaseModel):
@@ -23,6 +25,12 @@ class Login(BaseModel):
 
 
 def create_auth_app(passwords: dict[str, str]) -> FastAPI:
+    app, _ = session_app(passwords)
+    return app
+
+
+def session_app(passwords: dict[str, str]) -> tuple[FastAPI, Identity]:
+    """Return a fresh auth-only app and its cookie-checking FastAPI dependency."""
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
     sessions: dict[str, tuple[str, float]] = {}
 
@@ -48,13 +56,13 @@ def create_auth_app(passwords: dict[str, str]) -> FastAPI:
         )
 
     @app.get("/demo/me")
-    async def who_am_i(demo_session: Annotated[str | None, Cookie()] = None) -> dict:
+    async def who_am_i(demo_session: Annotated[str | None, Cookie()] = None) -> dict[str, str]:
         session = sessions.get(demo_session) if demo_session is not None else None
         if session is None or session[1] <= monotonic():
             raise HTTPException(status_code=401, detail="Fixture session required")
         return {"user": session[0]}
 
-    return app
+    return app, who_am_i
 
 
 if __name__ == "__main__":

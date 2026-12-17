@@ -5,6 +5,7 @@ info:
 paths:
   /demo/documents/{document_id}:
     get:
+      security: [{demoSession: []}]
       parameters:
         - name: document_id
           in: path
@@ -15,3 +16,6 @@ paths:
         '401': {description: Unknown or absent synthetic identity}
         '403': {description: Document access denied}
         '404': {description: Unknown synthetic document}
+components:
+  securitySchemes:
+    demoSession: {type: apiKey, in: cookie, name: demo_session}
